@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>この瞬間のラッキーナンバー</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(255, 226, 235, 0.9) 0%, transparent 28%),
+        radial-gradient(circle at 82% 18%, rgba(219, 237, 255, 0.9) 0%, transparent 30%),
+        radial-gradient(circle at 75% 82%, rgba(222, 255, 231, 0.85) 0%, transparent 34%),
+        radial-gradient(circle at 18% 78%, rgba(255, 244, 202, 0.82) 0%, transparent 32%),
+        linear-gradient(135deg, #fff9fb 0%, #f5fbff 45%, #fffdf4 100%);
+      color: #343039;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 30px;
+      box-shadow: 0 24px 70px rgba(118, 102, 124, 0.18);
+      padding: 28px;
+    }
+
+    .hero { text-align: center; }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      background: linear-gradient(135deg, #f7a7c0, #9ec9ff, #b8e8c1, #f6dd8f);
+      color: #4b4250;
+      padding: 7px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 18px rgba(150, 126, 156, 0.18);
+      font-weight: 800;
+    }
+
+    h1 {
+      font-size: 30px;
+      line-height: 1.25;
+      margin: 0 0 12px;
+      letter-spacing: 0.03em;
+      text-align: center;
+    }
+
+    .lead {
+      font-size: 14px;
+      line-height: 1.85;
+      color: #6d6570;
+      margin: 0 0 22px;
+      text-align: left;
+    }
+
+    .time-note {
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(202, 180, 210, 0.28);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 22px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #665e69;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #4f4754;
+    }
+
+    .birthday-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr 0.8fr;
+      gap: 10px;
+    }
+
+    input {
+      width: 100%;
+      border: none;
+      background: rgba(255,255,255,0.96);
+      border-radius: 16px;
+      padding: 15px 12px;
+      font-size: 16px;
+      color: #343039;
+      box-shadow: inset 0 0 0 1px rgba(157, 139, 164, 0.16);
+      outline: none;
+      text-align: center;
+    }
+
+    input:focus {
+      box-shadow: inset 0 0 0 2px #e7a7bf;
+    }
+
+    .input-caption {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: #918793;
+      line-height: 1.6;
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 16px;
+      margin-top: 18px;
+      background: linear-gradient(135deg, #f3a6bd, #9ec9ff, #b8e8c1);
+      color: #463d49;
+      font-size: 17px;
+      font-weight: 850;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      box-shadow: 0 13px 26px rgba(146, 122, 154, 0.2);
+    }
+
+    .result {
+      display: none;
+      margin-top: 24px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(255,249,253,0.9));
+      border-radius: 24px;
+      padding: 22px;
+      border: 1px solid rgba(219, 190, 225, 0.3);
+    }
+
+    .number-wrap { text-align: center; }
+
+    .result-title {
+      font-size: 13px;
+      color: #8d8091;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+    }
+
+    .number {
+      font-size: 68px;
+      line-height: 1;
+      font-weight: 850;
+      letter-spacing: -0.04em;
+      background: linear-gradient(135deg, #ed94b1, #83b9f5, #87d89a, #edcf6d);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin: 8px 0 10px;
+    }
+
+    .message {
+      font-size: 15px;
+      line-height: 1.85;
+      color: #4e4652;
+      margin: 14px 0 0;
+    }
+
+    .action-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(207, 185, 214, 0.28);
+    }
+
+    .action-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #8d8091;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .action-text {
+      font-size: 15px;
+      line-height: 1.7;
+      color: #443c48;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .small {
+      font-size: 12px;
+      color: #8e8491;
+      margin-top: 14px;
+      line-height: 1.7;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      font-size: 11px;
+      color: #958c98;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <div class="hero">
+      <span class="badge">MOMENT NUMBER</span>
+      <h1>この瞬間の<br>ラッキーナンバー</h1>
+    </div>
+
+    <p class="lead">
+      誕生日と今日の日付、そして今この瞬間の時刻から、
+      あなただけのラッキーナンバーを出します。
+      ナンバーだけでなく、今の流れに合うラッキー行動も表示します。
+    </p>
+
+    <div class="time-note">
+      診断には、現在の時刻が自動で使われます。<br>
+      1分ごとに計算されるため、同じ誕生日でも見るタイミングによって結果が少し変わります。
+    </div>
+
+    <label>誕生日を入力してください</label>
+    <div class="birthday-grid">
+      <input id="birthYear" type="number" inputmode="numeric" placeholder="年" />
+      <input id="birthMonth" type="number" inputmode="numeric" placeholder="月" />
+      <input id="birthDay" type="number" inputmode="numeric" placeholder="日" />
+    </div>
+    <p class="input-caption">例：1980年 5月 4日</p>
+
+    <button onclick="diagnose()">START</button>
+
+    <section id="result" class="result">
+      <div class="number-wrap">
+        <div class="result-title">LUCKY NUMBER</div>
+        <div id="number" class="number">--</div>
+      </div>
+      <p id="message" class="message"></p>
+
+      <div class="action-box">
+        <div class="action-label">LUCKY ACTION</div>
+        <p id="action" class="action-text"></p>
+      </div>
+
+      <p id="detail" class="small"></p>
+    </section>
+
+    <div class="footer-note">※この診断はエンタメとしてお楽しみください。</div>
+  </main>
+
+  <script>
+    const results = {
+      1: {
+        theme: "始まり",
+        message: "この瞬間は、小さく始めることで流れが動き出しやすいタイミングです。完璧を待つより、まず一歩だけ進めてみてください。",
+        action: "後回しにしていたことを、5分だけ始める。"
+      },
+      2: {
+        theme: "調和",
+        message: "この瞬間は、人との調和を大切にすると運が整いやすいタイミングです。強く押すより、丁寧に合わせることで流れが良くなります。",
+        action: "一人にだけ、短くても丁寧な返信をする。"
+      },
+      3: {
+        theme: "表現",
+        message: "この瞬間は、言葉にすることで気持ちが軽くなりやすいタイミングです。頭の中だけで考えず、短く外へ出してみましょう。",
+        action: "今考えていることを、三行だけメモする。"
+      },
+      4: {
+        theme: "安定",
+        message: "この瞬間は、足元を整えることで安心感が生まれやすいタイミングです。派手に動くより、土台を整えるほど運が安定します。",
+        action: "身の回りを一か所だけ整える。"
+      },
+      5: {
+        theme: "変化",
+        message: "この瞬間は、少しだけ変化を入れると運が開きやすいタイミングです。大きく変えなくても、いつもと違う選択が刺激になります。",
+        action: "いつもと違う道、順番、方法をひとつ選ぶ。"
+      },
+      6: {
+        theme: "つながり",
+        message: "この瞬間は、身近な人や場所を大切にすると流れが良くなりやすいタイミングです。広げるより、近くを丁寧に扱いましょう。",
+        action: "家族、仲間、身近な人に一言だけ声をかける。"
+      },
+      7: {
+        theme: "観察",
+        message: "この瞬間は、静かに考える時間が力になりやすいタイミングです。焦って決めるより、観察することで答えが見えやすくなります。",
+        action: "スマホを置いて、3分だけ静かな時間を作る。"
+      },
+      8: {
+        theme: "決断",
+        message: "この瞬間は、決める力が高まりやすいタイミングです。迷っていたことを一つだけ形にすると、次の流れが生まれます。",
+        action: "今やることを一つだけ決める。"
+      },
+      9: {
+        theme: "区切り",
+        message: "この瞬間は、一区切りをつけることで次の流れが入りやすいタイミングです。抱えすぎず、ひとつ手放す意識が運を整えます。",
+        action: "使っていないもの、気になっていた用事を一つ整理する。"
+      }
+    };
+
+    function digitSum(text) {
+      return String(text)
+        .replace(/\D/g, "")
+        .split("")
+        .reduce((sum, n) => sum + Number(n), 0);
+    }
+
+    function rootNumber(num) {
+      while (num > 9) {
+        num = digitSum(num);
+      }
+      return num === 0 ? 9 : num;
+    }
+
+    function diagnose() {
+      const year = document.getElementById("birthYear").value;
+      const monthInput = document.getElementById("birthMonth").value;
+      const dayInput = document.getElementById("birthDay").value;
+
+      if (!year || !monthInput || !dayInput) {
+        alert("誕生日を入力してください");
+        return;
+      }
+
+      const now = new Date();
+      const month = now.getMonth() + 1;
+      const day = now.getDate();
+      const hour = now.getHours();
+      const minute = now.getMinutes();
+
+      const birthdayText = `${year}${monthInput}${dayInput}`;
+      const birthdaySum = digitSum(birthdayText);
+
+      let luckyNumber = birthdaySum * month + day + hour + minute;
+      luckyNumber = luckyNumber % 100;
+      if (luckyNumber === 0) luckyNumber = 100;
+
+      const themeNumber = rootNumber(luckyNumber);
+      const result = results[themeNumber];
+
+      document.getElementById("number").textContent = luckyNumber;
+      document.getElementById("message").textContent = result.message;
+      document.getElementById("action").textContent = result.action;
+      document.getElementById("detail").innerHTML =
+        `この瞬間のテーマ：<strong>${result.theme}</strong><br>` +
+        `この結果は、誕生日・今日の日付・今の時刻から計算しています。<br>` +
+        `診断した時刻：${hour}時${String(minute).padStart(2, "0")}分`;
+
+      document.getElementById("result").style.display = "block";
+    }
+  </script>
+</body>
+</html>
